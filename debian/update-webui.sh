@@ -35,6 +35,9 @@ mkdir "$tmp/pnpm" && tar -C "$tmp/pnpm" --strip-components=1 -xzf "$tmp/pnpm.tgz
 
 export PATH="$tmp/node/bin:$PATH"
 pnpm="node $tmp/pnpm/bin/pnpm.cjs"
+# Version shown in the UI, without the leading v like upstream's releases.
+BACKREST_BUILD_VERSION=$(git -C backrest describe --tags | sed 's/^v//')
+export BACKREST_BUILD_VERSION
 (
 	cd backrest/webui
 	$pnpm install --frozen-lockfile

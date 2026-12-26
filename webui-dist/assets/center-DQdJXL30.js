@@ -1,0 +1,1 @@
+import{Er as e}from"./tabStream-D5iCzKKQ.js";var a=e("div",{base:{display:"flex",alignItems:"center",justifyContent:"center"},variants:{inline:{true:{display:"inline-flex"}}}});a.displayName="Center";export{a as t};
