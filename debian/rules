@@ -57,6 +57,13 @@ override_dh_auto_build:
 	cd $(RESTIC_DIR) && $(GO) build -tags disable_grpc_modules -ldflags "-s -w" \
 		-o $(CURDIR)/_debbuild/restic ./cmd/restic
 
+	# License texts of Go, restic and the modules unpacked for this build.
+	cd _debbuild && find src gomodcache -path gomodcache/cache -prune -o -type f \
+		\( -name 'LICEN[CS]E*' -o -name 'COPYING*' -o -name 'NOTICE*' \) -print | \
+		LC_ALL=C sort | while read -r f; do \
+			printf '\n==== %s\n\n' "$${f#*/}"; cat "$$f"; \
+		done > go-licenses.txt
+
 override_dh_auto_test:
 	# Backrest tests need restic and network access, which aren't available
 	# in a clean build chroot. To run them locally:

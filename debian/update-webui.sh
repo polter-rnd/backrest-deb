@@ -1,7 +1,8 @@
 #!/bin/sh
-# Rebuild webui-dist/ from the backrest/ submodule's webui. It is committed
-# because the OBS build has no network and no suitable Node; debian/rules
-# copies it to backrest/webui/dist, which the binary embeds via //go:embed.
+# Rebuild webui-dist/ and debian/webui-licenses.md from the backrest/
+# submodule's webui. webui-dist/ is committed because the OBS build has no
+# network and no suitable Node; debian/rules copies it to backrest/webui/dist,
+# which the binary embeds via //go:embed.
 # Node and pnpm are pinned and checked against recorded hashes (Node:
 # SHASUMS256.txt of the release; pnpm: npm registry dist.integrity). npm
 # dependencies are checked by pnpm against pnpm-lock.yaml integrity.
@@ -42,6 +43,15 @@ export BACKREST_BUILD_VERSION
 	cd backrest/webui
 	$pnpm install --frozen-lockfile
 	$pnpm run build
+	# Licenses of the bundled npm packages. Vite can only report them through
+	# its API, so build once more and keep just the report.
+	LICENSE_DIR="$tmp/licenses" node --input-type=module -e '
+		import { build } from "vite";
+		await build({
+			logLevel: "warn",
+			build: { outDir: process.env.LICENSE_DIR, license: { fileName: "licenses.md" } },
+		});'
 )
+mv "$tmp/licenses/licenses.md" debian/webui-licenses.md
 rm -rf webui-dist
 mv backrest/webui/dist webui-dist
