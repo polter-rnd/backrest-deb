@@ -15,14 +15,16 @@
 #                 must have exactly the tarball's files. restic's own go.sum
 #                 is taken from that tarball.
 #
-# Run after moving the backrest/ submodule or bumping versions in debian/rules.
+# Run after moving the backrest/ submodule or bumping GO_VERSION in debian/rules.
 # Needs curl, gpg, jq, unzip.
 set -eu
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 
 GO_VERSION=$(sed -n 's/^GO_VERSION := //p' debian/rules)
-RESTIC_VERSION=$(sed -n 's/^RESTIC_VERSION := //p' debian/rules)
+RESTIC_VERSION=$(sed -n 's/.*RequiredResticVersion = "\(.*\)"/\1/p' \
+	backrest/internal/resticinstaller/resticinstaller.go)
+[ -n "$RESTIC_VERSION" ] || { echo "RequiredResticVersion not found in backrest/" >&2; exit 1; }
 case "$(uname -m)" in
 	x86_64) host=amd64 ;;
 	aarch64) host=arm64 ;;

@@ -10,7 +10,10 @@ include /usr/share/dpkg/pkg-info.mk
 # golang_parse/golang_fetch). That go.sum is upstream's plus the Go toolchain
 # and restic modules; see debian/update-go-sum.sh.
 GO_VERSION := 1.27.5
-RESTIC_VERSION := 0.20.0
+# The restic version this backrest release expects.
+RESTIC_VERSION := $(shell sed -n 's/.*RequiredResticVersion = "\(.*\)"/\1/p' \
+	backrest/internal/resticinstaller/resticinstaller.go)
+$(if $(RESTIC_VERSION),,$(error RequiredResticVersion not found in backrest/))
 # Report the upstream version (strip packaging suffixes like +devass1).
 BACKREST_VERSION := $(firstword $(subst +, ,$(DEB_VERSION_UPSTREAM)))
 
