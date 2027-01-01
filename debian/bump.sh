@@ -2,7 +2,7 @@
 # Move the packaging to an upstream release: debian/bump.sh 1.15.0
 # Updates the backrest/ submodule, GO_VERSION, go.sum, webui-dist/ and
 # debian/changelog, and leaves the result uncommitted for review.
-# Needs curl, git, jq, openssl, unzip, xz.
+# Needs curl, git, jq, openssl, xz.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -22,7 +22,22 @@ go=$(curl -fsSL 'https://go.dev/dl/?mode=json&include=all' | jq -r --arg m "go$m
 [ -n "$go" ] || { echo "no stable Go $minor release found" >&2; exit 1; }
 sed -i "s/^GO_VERSION := .*/GO_VERSION := $go/" debian/rules
 
-debian/update-go-sum.sh
+# The restic version this backrest release expects.
+restic=$(sed -n 's/.*RequiredResticVersion = "\(.*\)"/\1/p' \
+	backrest/internal/resticinstaller/resticinstaller.go)
+[ -n "$restic" ] || { echo "RequiredResticVersion not found in backrest/" >&2; exit 1; }
+
+# OBS fetches every go.sum entry into build-gomodcache/ and checks its hash, so
+# upstream's go.sum plus the Go toolchain, restic and restic's own go.sum is
+# all the offline build needs.
+modules=$(for mod in "golang.org/toolchain@v0.0.1-go$go.linux-amd64" \
+	"golang.org/toolchain@v0.0.1-go$go.linux-arm64" \
+	"github.com/restic/restic@v$restic"; do
+	curl -fsSL "https://sum.golang.org/lookup/$mod" | grep "^${mod%@*} " || exit 1
+done)
+restic_sum=$(curl -fsSL "https://raw.githubusercontent.com/restic/restic/v$restic/go.sum")
+{ cat backrest/go.sum; echo "$modules"; echo "$restic_sum"; } | LC_ALL=C sort -u > go.sum
+
 debian/update-webui.sh
 
 if ! head -n 1 debian/changelog | grep -qF "backrest ($version+"; then
