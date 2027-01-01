@@ -1,3 +1,10 @@
+backrest (1.15.1+devass2) unstable; urgency=medium
+
+  * Ship the license texts of Go, restic and the bundled Go and npm packages.
+  * Suggest openssh-client, which SFTP repositories need.
+
+ -- Pavel Artsishevsky <polter.rnd@gmail.com>  Fri, 01 Jan 2027 14:10:37 +0100
+
 backrest (1.15.1+devass1) unstable; urgency=medium
 
   * New upstream release (backrest/ submodule at tag v1.15.1).
