@@ -11,15 +11,16 @@ Clone with `git clone --recurse-submodules`.
 ## Bumping to a new upstream release
 
 ```sh
-git -C backrest fetch --tags
-git -C backrest checkout v1.15.0
-# if upstream needs a newer Go:
-# update GO_VERSION in debian/rules
-debian/update-go-sum.sh      # top-level go.sum, verifies every download
-debian/update-webui.sh       # webui-dist/, pinned Node and pnpm
-dch -v 1.15.0+devass1 "New upstream release."
+debian/bump.sh 1.15.0
+# review the diff, add notable changes to debian/changelog
 git add -A && git commit -m "Bump upstream to v1.15.0"
+git push    # OBS rebuilds and publishes
 ```
+
+The script updates the submodule, the Go version, `go.sum`, `webui-dist/` and
+the changelog. The restic version follows the submodule. Node and pnpm are
+pinned in `debian/update-webui.sh` and only need a bump when upstream's web UI
+stops building with them.
 
 ## Local build
 
