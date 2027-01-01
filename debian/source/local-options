@@ -1,7 +1,14 @@
-tar-ignore = .git
-tar-ignore = backrest/.github
-tar-ignore = backrest/webui/node_modules
-tar-ignore = backrest/webui/src/paraglide
+# dpkg-source's built-in list: VCS files, editor backups and the like
+tar-ignore
+# CI config, build output and the Go modules fetched by OBS
+tar-ignore = .obs
 tar-ignore = _debbuild
-tar-ignore = backrest/webui/project.inlang/cache
 tar-ignore = build-gomodcache
+# Left in the submodule by debian/update-webui.sh
+tar-ignore = backrest/webui/node_modules
+tar-ignore = backrest/webui/project.inlang/cache
+tar-ignore = backrest/webui/src/paraglide
+# Upstream files the package doesn't need. Keep webui/: it is the source of
+# the prebuilt webui-dist/, which the GPL requires us to ship.
+tar-ignore = backrest/.github
+tar-ignore = backrest/docs
