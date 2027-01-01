@@ -10,6 +10,7 @@ Homepage: https://github.com/garethgeorge/backrest
 Package: backrest
 Architecture: amd64 arm64
 Depends: ${misc:Depends}, ca-certificates
+Suggests: openssh-client
 Description: web UI and orchestrator for restic backup
  Backrest is a web-accessible backup solution built on top of restic. It
  provides a web interface to create repositories, browse snapshots, restore
