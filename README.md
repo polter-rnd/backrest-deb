@@ -13,8 +13,8 @@ Clone with `git clone --recurse-submodules`.
 ```sh
 git -C backrest fetch --tags
 git -C backrest checkout v1.15.0
-# if upstream changed RequiredResticVersion or needs a newer Go:
-# update RESTIC_VERSION / GO_VERSION in debian/rules
+# if upstream needs a newer Go:
+# update GO_VERSION in debian/rules
 debian/update-go-sum.sh      # top-level go.sum, verifies every download
 debian/update-webui.sh       # webui-dist/, pinned Node and pnpm
 dch -v 1.15.0+devass1 "New upstream release."
