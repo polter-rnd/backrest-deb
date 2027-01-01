@@ -8,7 +8,7 @@ include /usr/share/dpkg/pkg-info.mk
 # OBS fetches server-side from the entries in the top-level go.sum and checks
 # against their h1: hashes (obs-build PBuild/RemoteAssets.pm
 # golang_parse/golang_fetch). That go.sum is upstream's plus the Go toolchain
-# and restic modules; see debian/update-go-sum.sh.
+# and restic modules; see debian/bump.sh.
 GO_VERSION := 1.27.5
 # The restic version this backrest release expects.
 RESTIC_VERSION := $(shell sed -n 's/.*RequiredResticVersion = "\(.*\)"/\1/p' \
